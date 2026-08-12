@@ -1,0 +1,13 @@
+[Unit]
+Description=OMEN Control Daemon (Rust)
+After=dbus.service
+Wants=dbus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/omenctld
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Omen Linux Hub
+Comment=HP OMEN laptop control tool for Linux
+Comment[zh_CN]=HP OMEN 笔记本控制工具
+Exec=omenctl
+Icon=omenctl
+Terminal=false
+Type=Application
+Categories=System;Settings;HardwareSettings;
+Keywords=HP;Omen;Victus;Fan;RGB;GPU;Gaming;Linux;
+StartupNotify=true
+StartupWMClass=omen-linux-hub

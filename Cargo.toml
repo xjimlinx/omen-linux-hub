@@ -1,0 +1,37 @@
+[package]
+name = "omen-linux-hub"
+version = "0.1.0"
+edition = "2021"
+description = "Omen Linux Hub — HP OMEN laptop control tool for Linux"
+license = "GPL-3.0-or-later"
+
+[lib]
+name = "omenctl"
+path = "src/lib.rs"
+
+[[bin]]
+name = "omenctl"
+path = "src/main.rs"
+
+[[bin]]
+name = "omenctld"
+path = "src/bin/daemon.rs"
+
+[dependencies]
+# Kept minimal: only clap for CLI parsing. Hardware access uses std::fs.
+clap = { version = "4", features = ["derive"] }
+# D-Bus for the daemon (system bus, blocking API)
+zbus = "4"
+# JSON output for D-Bus responses (mirrors the Python json.dumps returns)
+serde_json = "1"
+# evdev for Omen key / macro key monitoring
+libc = "0.2"
+evdev = "0.12"
+# GTK4 GUI (crate name `gtk`, package gtk4)
+gtk = { package = "gtk4", version = "0.9", features = ["v4_12"] }
+# System tray icon (StatusNotifierItem, pure-Rust — KDE native)
+ksni = "0.2"
+
+[profile.release]
+lto = true
+strip = true
