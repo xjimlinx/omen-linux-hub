@@ -40,7 +40,7 @@ impl Tray for OmenTray {
     fn menu(&self) -> Vec<MenuItem<Self>> {
         vec![
             StandardItem {
-                label: "打开 OmenCtl".to_string(),
+                label: "打开 Omen Linux Hub".to_string(),
                 activate: Box::new(|_tray: &mut Self| {
                     let _ = std::process::Command::new("omenctl").spawn();
                 }),
@@ -105,25 +105,26 @@ fn status_text() -> String {
     format!("CPU {cpu} · GPU {gpu} · {fan_line}")
 }
 
-/// Build the Omen diamond logo: a red→orange gradient rhombus on a
-/// transparent background (ARGB32, network byte order).
+/// Build the Omen diamond logo: a magenta→red gradient rhombus
+/// (#ff2c74 → #ff0b1d, matching the brand accent) on a transparent
+/// background (ARGB32, network byte order).
 fn omen_icon() -> Icon {
-    let size = 32i32;
+    let size = 48i32;
     let mut data = vec![0u8; (size * size * 4) as usize]; // fully transparent
     let cx = (size - 1) as f64 / 2.0;
     let cy = cx;
-    let radius = cx - 2.0;
+    let radius = cx - 3.0;
 
     for y in 0..size {
         for x in 0..size {
             // Rhombus test: Manhattan distance to center <= radius
             let d = (x as f64 - cx).abs() + (y as f64 - cy).abs();
             if d <= radius {
-                // Diagonal red→orange gradient
+                // Diagonal magenta→red gradient
                 let t = (x as f64 + y as f64) / (2.0 * (size - 1) as f64);
-                let r = (255.0 * (1.0 - 0.15 * t)) as u8;
-                let g = (35.0 + 85.0 * t) as u8;
-                let b = 50u8;
+                let r = 255u8;
+                let g = (44.0 - 33.0 * t) as u8; // 44 → 11
+                let b = (116.0 - 87.0 * t) as u8; // 116 → 29
                 let idx = ((y * size + x) * 4) as usize;
                 data[idx] = 255; // A
                 data[idx + 1] = r; // R

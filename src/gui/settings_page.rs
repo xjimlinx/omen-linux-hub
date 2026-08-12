@@ -106,12 +106,23 @@ pub fn build() -> gtk::Widget {
 
     let sys = info::gather();
     let version = env!("CARGO_PKG_VERSION");
-    let about_label = Label::new(Some(&format!(
-        "Omen Linux Hub v{version}\n\n系统：{}\n内核：{}\n\n基于 yunusemreyl/OmenCtl 的 Rust 重写\nGPL-3.0 许可证",
-        sys.os, sys.kernel
-    )));
+    let about_label = Label::new(None);
+    about_label.set_markup(&format!(
+        "<span font_weight='bold' size='large'>Omen Linux Hub</span> <span foreground='#94a3b8'>v{version}</span>\n\
+         <span foreground='#94a3b8'>HP OMEN 笔记本 Linux 控制工具</span>\n\n\
+         <span font_weight='bold'>作者</span>\n\
+         原作者：yunusemreyl（OmenCtl）\n\
+         Rust 重写：xjimlinx\n\n\
+         <span font_weight='bold'>系统</span>\n\
+         OS：{}\n\
+         内核：{}\n\n\
+         <span font_weight='bold'>许可</span>\n\
+         GPL-3.0-or-later"
+        , sys.os, sys.kernel
+    ));
     about_label.set_xalign(0.0);
     about_label.set_halign(Align::Start);
+    about_label.set_selectable(true);
     about_card.append(&about_label);
 
     root.append(&about_card);

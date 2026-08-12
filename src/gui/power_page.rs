@@ -80,25 +80,48 @@ pub fn build() -> gtk::Widget {
 
         let uv_entry = Entry::new();
         uv_entry.set_placeholder_text(Some("如 -50（负数降压）"));
-        if let Some(cur) = crate::undervolt::read_offset("core") {
-            uv_entry.set_text(&format!("{cur:.0}"));
+        if let Some(cur) = dbus::undervolt_get() {
+            uv_entry.set_text(&cur);
         }
         uv_entry.set_hexpand(true);
         uv_row.append(&uv_entry);
 
+        let uv_status = Label::new(None);
+        uv_status.set_xalign(0.0);
+        uv_status.set_wrap(true);
+        let uv_status_refresh = uv_status.clone();
         let uv_apply = Button::with_label("应用降压");
         uv_apply.add_css_class("suggested-action");
         uv_apply.connect_clicked(move |_| {
             let text = uv_entry.text().to_string();
-            if let Ok(mv) = text.trim().parse::<i32>() {
-                match crate::undervolt::set_offset("core", mv) {
-                    Ok(read) => eprintln!("undervolt core {mv}mV -> read {read:.1}mV"),
-                    Err(e) => eprintln!("undervolt failed: {e}"),
+            let mv: i32 = match text.trim().parse() {
+                Ok(v) => v,
+                Err(_) => {
+                    uv_status_refresh.set_markup("<span foreground='#ff4d4d'>✗ 输入无效，请输入整数（如 -50）</span>");
+                    return;
+                }
+            };
+            match dbus::undervolt_set(mv) {
+                Some(resp) if resp.starts_with("OK") => {
+                    let read = resp.strip_prefix("OK:").unwrap_or("");
+                    uv_status_refresh.set_markup(&format!(
+                        "<span foreground='#2ec27e'>✓ 已应用 {mv}mV，实际读取 {read}mV</span>"
+                    ));
+                }
+                Some(resp) => {
+                    let reason = resp.strip_prefix("FAIL:").unwrap_or(&resp);
+                    uv_status_refresh.set_markup(&format!(
+                        "<span foreground='#ff4d4d'>✗ {reason}</span>"
+                    ));
+                }
+                None => {
+                    uv_status_refresh.set_markup("<span foreground='#ff4d4d'>✗ daemon 不可用（omenctld 未运行）</span>");
                 }
             }
         });
         uv_row.append(&uv_apply);
         adv_card.append(&uv_row);
+        adv_card.append(&uv_status);
 
         // TCC row
         let tcc_row = gtk::Box::new(Orientation::Horizontal, 12);
@@ -109,9 +132,6 @@ pub fn build() -> gtk::Widget {
 
         let tcc_entry = Entry::new();
         tcc_entry.set_placeholder_text(Some("如 90（85-100）"));
-        if let Some(cur) = crate::undervolt::read_temp_target() {
-            tcc_entry.set_text(&format!("{cur}"));
-        }
         tcc_entry.set_hexpand(true);
         tcc_row.append(&tcc_entry);
 
@@ -119,8 +139,8 @@ pub fn build() -> gtk::Widget {
         tcc_apply.connect_clicked(move |_| {
             let text = tcc_entry.text().to_string();
             if let Ok(temp) = text.trim().parse::<u64>() {
-                let ok = crate::undervolt::set_temp_target(temp);
-                eprintln!("tcc target {temp}°C -> {ok}");
+                let resp = dbus::tcc_set(temp);
+                eprintln!("tcc target {temp}°C -> {:?}", resp);
             }
         });
         tcc_row.append(&tcc_apply);

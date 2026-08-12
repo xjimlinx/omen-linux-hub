@@ -83,3 +83,42 @@ pub fn platform_get_system_info() -> Option<String> {
 pub fn daemon_available() -> bool {
     Connection::system().is_ok()
 }
+
+/// Set CPU core undervolt offset (mV) via the daemon. Returns "OK:<mv>" or "FAIL:<reason>".
+pub fn undervolt_set(mv: i32) -> Option<String> {
+    let conn = Connection::system().ok()?;
+    let p = Proxy::new(
+        &conn,
+        "com.yyl.hpmanager.power",
+        "/com/yyl/hpmanager/power",
+        "com.yyl.hpmanager.power",
+    )
+    .ok()?;
+    p.call("SetUndervolt", &(mv,)).ok()
+}
+
+/// Get the current CPU core voltage offset (mV) via the daemon.
+pub fn undervolt_get() -> Option<String> {
+    let conn = Connection::system().ok()?;
+    let p = Proxy::new(
+        &conn,
+        "com.yyl.hpmanager.power",
+        "/com/yyl/hpmanager/power",
+        "com.yyl.hpmanager.power",
+    )
+    .ok()?;
+    p.call("GetUndervolt", &()).ok()
+}
+
+/// Set the temperature target (TjMax) via the daemon.
+pub fn tcc_set(temp: u64) -> Option<String> {
+    let conn = Connection::system().ok()?;
+    let p = Proxy::new(
+        &conn,
+        "com.yyl.hpmanager.power",
+        "/com/yyl/hpmanager/power",
+        "com.yyl.hpmanager.power",
+    )
+    .ok()?;
+    p.call("SetTcc", &(temp,)).ok()
+}

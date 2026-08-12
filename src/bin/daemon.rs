@@ -143,6 +143,38 @@ impl PowerService {
         .to_string()
     }
 
+    /// Set CPU core undervolt offset (mV, negative = undervolt).
+    /// Returns "OK:<read_mv>" on success or "FAIL:<reason>".
+    fn set_undervolt(&self, mv: i32) -> String {
+        match omenctl::undervolt::set_offset("core", mv) {
+            Ok(read) => format!("OK:{read:.1}"),
+            Err(e) => format!("FAIL:{e}"),
+        }
+    }
+
+    /// Get the current CPU core voltage offset (mV).
+    fn get_undervolt(&self) -> String {
+        omenctl::undervolt::read_offset("core")
+            .map(|v| format!("{v:.1}"))
+            .unwrap_or_else(|| "N/A".to_string())
+    }
+
+    /// Get the current CPU core voltage (V) from MSR 0x198.
+    fn get_vcore(&self) -> String {
+        omenctl::undervolt::read_vcore()
+            .map(|v| format!("{v:.3}"))
+            .unwrap_or_else(|| "N/A".to_string())
+    }
+
+    /// Set the temperature target (TjMax) in °C (85-100).
+    fn set_tcc(&self, temp: u64) -> String {
+        if omenctl::undervolt::set_temp_target(temp) {
+            "OK".to_string()
+        } else {
+            "FAIL".to_string()
+        }
+    }
+
     fn ping(&self) -> String {
         "OK".to_string()
     }

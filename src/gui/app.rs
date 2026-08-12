@@ -22,14 +22,14 @@ pub fn build_ui(app: &Application) -> ApplicationWindow {
 
     let hbox = gtk::Box::new(Orientation::Horizontal, 0);
 
-    // ── Sidebar ──
+    // ── Sidebar (flush to the left edge, no outer margin) ──
     let sidebar = gtk::Box::new(Orientation::Vertical, 4);
     sidebar.set_width_request(240);
     sidebar.add_css_class("sidebar");
-    sidebar.set_margin_top(20);
-    sidebar.set_margin_bottom(20);
-    sidebar.set_margin_start(14);
-    sidebar.set_margin_end(14);
+    sidebar.set_margin_top(16);
+    sidebar.set_margin_bottom(16);
+    sidebar.set_margin_start(0);
+    sidebar.set_margin_end(16);
 
     // Brand row (logo icon + name)
     let brand_row = gtk::Box::new(Orientation::Horizontal, 10);
